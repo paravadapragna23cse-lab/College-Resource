@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Resource</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'resources/style.css' %}">
+    <style>
+        html, body {
+            height: 100%;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f8fafc 100%);
+            font-family: 'Inter', sans-serif;
+        }
+        .centered-form {
+            background: white;
+            padding: 2.5rem 2rem 2rem 2rem;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(80, 112, 255, 0.10), 0 1.5px 6px rgba(0,0,0,0.04);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .centered-form h1 {
+            margin-bottom: 1.2rem;
+            color: #111;
+            font-size: 2.1rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+        .centered-form form {
+            margin-bottom: 1rem;
+        }
+        .centered-form input[type="text"],
+        .centered-form input[type="file"],
+        .centered-form input[type="number"],
+        .centered-form select,
+        .centered-form textarea {
+            width: 100%;
+            padding: 13px 14px;
+            margin-bottom: 1.1rem;
+            border: 1.5px solid #e0e7ff;
+            border-radius: 7px;
+            font-size: 1rem;
+            background: #f4f7fe;
+            transition: border 0.2s;
+            box-sizing: border-box;
+        }
+        .centered-form input[type="text"]:focus,
+        .centered-form input[type="file"]:focus,
+        .centered-form input[type="number"]:focus,
+        .centered-form select:focus,
+        .centered-form textarea:focus {
+            border: 1.5px solid #667eea;
+            outline: none;
+            background: #fff;
+        }
+        .centered-form button {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(90deg, #667eea 0%, #5a6fd8 100%);
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-weight: 600;
+            font-size: 1.08rem;
+            cursor: pointer;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 2px 8px rgba(80, 112, 255, 0.08);
+            transition: background 0.2s;
+        }
+        .centered-form button:hover {
+            background: linear-gradient(90deg, #5a6fd8 0%, #667eea 100%);
+        }
+        .centered-form a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.97rem;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+        .centered-form a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 600px) {
+            .centered-form {
+                padding: 1.2rem 0.5rem;
+                max-width: 98vw;
+                border-radius: 10px;
+            }
+            .centered-form h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="centered-form">
+        <h1>Upload Resource</h1>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div style="color:#dc3545; background:#fff0f0; border:1px solid #f5c2c7; padding:10px 15px; border-radius:7px; margin-bottom:1rem; text-align:left;">
+                    <strong>Please correct the errors below:</strong>
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            <div style="text-align:left; margin-bottom:1.1rem;">
+                {{ form.title.label_tag }}<br>
+                {{ form.title }}
+                {% for error in form.title.errors %}<div style="color:#dc3545; font-size:0.95em;">{{ error }}</div>{% endfor %}
+            </div>
+            <div style="text-align:left; margin-bottom:1.1rem;">
+                {{ form.description.label_tag }}<br>
+                {{ form.description }}
+                {% for error in form.description.errors %}<div style="color:#dc3545; font-size:0.95em;">{{ error }}</div>{% endfor %}
+            </div>
+            <div style="text-align:left; margin-bottom:1.1rem;">
+                {{ form.category.label_tag }}<br>
+                {{ form.category }}
+                {% for error in form.category.errors %}<div style="color:#dc3545; font-size:0.95em;">{{ error }}</div>{% endfor %}
+            </div>
+            <div style="text-align:left; margin-bottom:1.1rem;">
+                {{ form.condition.label_tag }}<br>
+                {{ form.condition }}
+                {% for error in form.condition.errors %}<div style="color:#dc3545; font-size:0.95em;">{{ error }}</div>{% endfor %}
+            </div>
+            <div style="text-align:left; margin-bottom:1.1rem;">
+                {{ form.image.label_tag }}<br>
+                {{ form.image }}
+                {% for error in form.image.errors %}<div style="color:#dc3545; font-size:0.95em;">{{ error }}</div>{% endfor %}
+            </div>
+            <div style="text-align:left; margin-bottom:1.1rem;">
+                {{ form.action_type.label_tag }}<br>
+                {{ form.action_type }}
+                {% for error in form.action_type.errors %}<div style="color:#dc3545; font-size:0.95em;">{{ error }}</div>{% endfor %}
+            </div>
+            <div style="text-align:left; margin-bottom:1.1rem;">
+                {{ form.price.label_tag }}<br>
+                {{ form.price }}
+                {% for error in form.price.errors %}<div style="color:#dc3545; font-size:0.95em;">{{ error }}</div>{% endfor %}
+            </div>
+            <button type="submit">Upload</button>
+        </form>
+        <a href="/resources/">Back to Resources</a>
+    </div>
+</body>
+</html> 

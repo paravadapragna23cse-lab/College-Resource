@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Requests - {{ resource.title }}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'resources/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <!-- Messages -->
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>Manage Requests for "{{ resource.title }}"</h1>
+            <div>
+                <a href="{% url 'resource_detail' resource.id %}" class="btn btn-secondary">Back to Resource</a>
+                <a href="{% url 'resource_list' %}" class="btn btn-primary">All Resources</a>
+            </div>
+        </div>
+
+        <!-- Resource Summary -->
+        <div class="card">
+            <h2>Resource Information</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <p><strong>Title:</strong> {{ resource.title }}</p>
+                    <p><strong>Category:</strong> {{ resource.category }}</p>
+                    <p><strong>Action Type:</strong> {{ resource.action_type }}</p>
+                </div>
+                <div>
+                    <p><strong>Condition:</strong> {{ resource.condition }}</p>
+                    {% if resource.price %}
+                        <p><strong>Price:</strong> ${{ resource.price }}</p>
+                    {% endif %}
+                    <p><strong>Total Requests:</strong> {{ requests.count }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Requests List -->
+        <div class="card">
+            <h2>Requests ({{ requests.count }})</h2>
+            {% if requests %}
+                <div class="requests-list">
+                    {% for request in requests %}
+                        <div class="request-item {% if request.status == 'Pending' %}pending{% elif request.status == 'Accepted' %}accepted{% else %}declined{% endif %}">
+                            <div class="request-header">
+                                <h3>Request from {{ request.requester.username }}</h3>
+                                <span class="status-badge status-{{ request.status|lower }}">{{ request.status }}</span>
+                            </div>
+                            <div class="request-details">
+                                <p><strong>Requested by:</strong> {{ request.requester.username }}</p>
+                                <p><strong>Date:</strong> {{ request.created_at|date:"F d, Y at g:i A" }}</p>
+                                {% if request.message %}
+                                    <p><strong>Message:</strong> {{ request.message }}</p>
+                                {% else %}
+                                    <p><strong>Message:</strong> No message provided</p>
+                                {% endif %}
+                            </div>
+                            <div class="request-actions">
+                                <a href="{% url 'request_detail' request.pk %}" class="btn btn-secondary">View Details</a>
+                                {% if request.status == 'Pending' %}
+                                    <form method="post" action="{% url 'handle_request' request.pk 'accept' %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-success">Accept Request</button>
+                                    </form>
+                                    <form method="post" action="{% url 'handle_request' request.pk 'decline' %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger">Decline Request</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>No requests for this resource yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Request Statistics -->
+        {% if requests %}
+        <div class="card">
+            <h2>Request Statistics</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div style="text-align: center; padding: 20px; background: #fff3cd; border-radius: 8px;">
+                    <h3 style="color: #856404; margin: 0;">Pending</h3>
+                    <p style="font-size: 2rem; font-weight: bold; color: #856404; margin: 10px 0;">
+                        {{ requests|length|add:"0"|default:"0" }}
+                    </p>
+                </div>
+                <div style="text-align: center; padding: 20px; background: #d4edda; border-radius: 8px;">
+                    <h3 style="color: #155724; margin: 0;">Accepted</h3>
+                    <p style="font-size: 2rem; font-weight: bold; color: #155724; margin: 10px 0;">
+                        {{ requests|length|add:"0"|default:"0" }}
+                    </p>
+                </div>
+                <div style="text-align: center; padding: 20px; background: #f8d7da; border-radius: 8px;">
+                    <h3 style="color: #721c24; margin: 0;">Declined</h3>
+                    <p style="font-size: 2rem; font-weight: bold; color: #721c24; margin: 10px 0;">
+                        {{ requests|length|add:"0"|default:"0" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html> 

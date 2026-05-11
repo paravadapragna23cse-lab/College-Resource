@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'resources/style.css' %}">
+    <style>
+        html, body {
+            height: 100%;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            font-family: 'Inter', sans-serif;
+        }
+        .centered-form {
+            background: white;
+            padding: 2.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .centered-form h1, .centered-form h2, .centered-form h3 {
+            margin-bottom: 1.5rem;
+            color: #111;
+        }
+        .centered-form form {
+            margin-bottom: 1rem;
+        }
+        .centered-form input[type="text"],
+        .centered-form input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .centered-form button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+        .centered-form button:hover {
+            background: #5a6fd8;
+        }
+        .centered-form a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        .centered-form a:hover {
+            text-decoration: underline;
+        }
+        .centered-form p {
+            color: #dc3545;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 500px) {
+            .centered-form {
+                padding: 1.2rem 0.5rem;
+                max-width: 98vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="centered-form">
+        <h1>Login</h1>
+        {% if form.errors %}
+            <p>Invalid username or password.</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Login</button>
+            <input type="hidden" name="next" value="{{ next }}">
+        </form>
+        <a href="/">Back to Home</a>
+        <br><br>
+        <a href="/register/">Don't have an account? Register here</a>
+    </div>
+</body>
+</html>

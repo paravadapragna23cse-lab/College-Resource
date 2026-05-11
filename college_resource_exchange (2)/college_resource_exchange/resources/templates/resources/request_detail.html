@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Request Details</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'resources/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>Request Details</h1>
+        
+        <div class="card">
+            <div class="request-detail-header">
+                <h2>{{ resource_request.resource.title }}</h2>
+                <span class="status-badge status-{{ resource_request.status|lower }}">{{ resource_request.status }}</span>
+            </div>
+            
+            <div class="request-info">
+                <div class="info-section">
+                    <h3>Resource Information</h3>
+                    <p><strong>Title:</strong> {{ resource_request.resource.title }}</p>
+                    <p><strong>Category:</strong> {{ resource_request.resource.category }}</p>
+                    <p><strong>Condition:</strong> {{ resource_request.resource.condition }}</p>
+                    <p><strong>Action Type:</strong> {{ resource_request.resource.action_type }}</p>
+                    {% if resource_request.resource.price %}
+                        <p><strong>Price:</strong> ${{ resource_request.resource.price }}</p>
+                    {% endif %}
+                    <p><strong>Description:</strong> {{ resource_request.resource.description }}</p>
+                    {% if resource_request.resource.image %}
+                        <img src="{{ resource_request.resource.image.url }}" alt="{{ resource_request.resource.title }}" class="resource-image">
+                    {% endif %}
+                </div>
+                
+                <div class="info-section">
+                    <h3>Request Information</h3>
+                    <p><strong>Requested by:</strong> {{ resource_request.requester.username }}</p>
+                    <p><strong>Resource owner:</strong> {{ resource_request.resource.owner.username }}</p>
+                    <p><strong>Request date:</strong> {{ resource_request.created_at|date:"F d, Y at g:i A" }}</p>
+                    {% if resource_request.message %}
+                        <p><strong>Message:</strong></p>
+                        <div class="message-box">
+                            {{ resource_request.message }}
+                        </div>
+                    {% else %}
+                        <p><strong>Message:</strong> No message provided</p>
+                    {% endif %}
+                </div>
+                
+                {% if user_profile %}
+                <div class="info-section">
+                    <h3>Contact Information</h3>
+                    {% if user_profile.mobile_number %}
+                        <p><strong>Mobile:</strong> {{ user_profile.mobile_number }}</p>
+                    {% endif %}
+                    {% if user_profile.college %}
+                        <p><strong>College:</strong> {{ user_profile.college }}</p>
+                    {% endif %}
+                    {% if user_profile.branch %}
+                        <p><strong>Branch:</strong> {{ user_profile.branch }}</p>
+                    {% endif %}
+                    {% if user_profile.year %}
+                        <p><strong>Year:</strong> {{ user_profile.year }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="request-actions">
+                {% if resource_request.resource.owner == request.user and resource_request.status == 'Pending' %}
+                    <form method="post" action="{% url 'handle_request' resource_request.pk 'accept' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">Accept Request</button>
+                    </form>
+                    <form method="post" action="{% url 'handle_request' resource_request.pk 'decline' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Decline Request</button>
+                    </form>
+                {% endif %}
+                
+                <a href="{% url 'profile' %}" class="btn btn-secondary">Back to Profile</a>
+                <a href="{% url 'resource_detail' resource_request.resource.pk %}" class="btn btn-primary">View Resource</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Resource Requests</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'resources/style.css' %}">
+    <style>
+        .request-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+        }
+        .request-card.pending { border-left-color: #f39c12; }
+        .request-card.accepted { border-left-color: #27ae60; }
+        .request-card.declined { border-left-color: #e74c3c; }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: white;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .status-pending { background: #f39c12; }
+        .status-accepted { background: #27ae60; }
+        .status-declined { background: #e74c3c; }
+        .action-buttons {
+            margin-top: 15px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-accept { background: #27ae60; color: white; }
+        .btn-decline { background: #e74c3c; color: white; }
+        .btn:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>Incoming Resource Requests</h1>
+            <div>
+                <a href="/" class="button">Back to Home</a>
+                <a href="/profile/" class="button">My Profile</a>
+            </div>
+        </div>
+
+        {% if incoming_requests %}
+            {% for request in incoming_requests %}
+                <div class="request-card {{ request.status|lower }}">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div>
+                            <h3>{{ request.resource.title }}</h3>
+                            <p><strong>Requested by:</strong> {{ request.requester.username }}</p>
+                            <p><strong>Date:</strong> {{ request.created_at|date:"M d, Y H:i" }}</p>
+                            
+                            <!-- Requester Details -->
+                            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                                <h4 style="margin-top: 0; color: #2c3e50;">Requester Details:</h4>
+                                <p><strong>Name:</strong> {{ request.requester.get_full_name|default:request.requester.username }}</p>
+                                <p><strong>Email:</strong> {{ request.requester.email }}</p>
+                                
+                                {% if request.requester.userprofile %}
+                                    {% if request.requester.userprofile.year %}
+                                        <p><strong>Year:</strong> {{ request.requester.userprofile.year }}</p>
+                                    {% endif %}
+                                    {% if request.requester.userprofile.branch %}
+                                        <p><strong>Branch:</strong> {{ request.requester.userprofile.branch }}</p>
+                                    {% endif %}
+                                    {% if request.requester.userprofile.college %}
+                                        <p><strong>College:</strong> {{ request.requester.userprofile.college }}</p>
+                                    {% endif %}
+                                    {% if request.requester.userprofile.mobile_number %}
+                                        <p><strong>Mobile:</strong> {{ request.requester.userprofile.mobile_number }}</p>
+                                    {% endif %}
+                                    {% if request.requester.userprofile.email %}
+                                        <p><strong>Profile Email:</strong> {{ request.requester.userprofile.email }}</p>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                            
+                            {% if request.message %}
+                                <p><strong>Message:</strong> {{ request.message }}</p>
+                            {% endif %}
+                        </div>
+                        <span class="status-badge status-{{ request.status|lower }}">{{ request.status }}</span>
+                    </div>
+                    
+                    {% if request.status == 'Pending' %}
+                        <div class="action-buttons">
+                            <form method="post" action="{% url 'update_request_status' request.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="Accepted">
+                                <button type="submit" class="btn btn-accept">Accept Request</button>
+                            </form>
+                            <form method="post" action="{% url 'update_request_status' request.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="Declined">
+                                <button type="submit" class="btn btn-decline">Decline Request</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                    
+                    <div style="margin-top: 10px;">
+                        <a href="{% url 'requester_details' request.id %}" class="btn" style="background: #3498db; color: white;">View Full Details</a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="card">
+                <p>No incoming requests for your resources yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html> 

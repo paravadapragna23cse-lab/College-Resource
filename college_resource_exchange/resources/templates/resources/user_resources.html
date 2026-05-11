@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ user.username }}'s Resources</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'resources/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>Resources Added by {{ user.username }}</h1>
+        {% if resources %}
+            <ul>
+                {% for resource in resources %}
+                    <li>
+                        <a href="{% url 'resource_detail' resource.id %}">{{ resource.title }}</a>
+                        ({{ resource.action_type }}, {{ resource.created_at|date:"M d, Y" }})
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No resources found for this user.</p>
+        {% endif %}
+        <br>
+        <a href="/">Back to Home</a>
+    </div>
+</body>
+</html> 

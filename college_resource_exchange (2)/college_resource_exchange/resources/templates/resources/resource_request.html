@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Request Resource - {{ resource.title }}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'resources/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>Request Resource: {{ resource.title }}</h1>
+            <a href="{% url 'resource_detail' resource.id %}" class="btn btn-secondary">Back to Resource</a>
+        </div>
+
+        <!-- Resource Information -->
+        <div class="card">
+            <h2>Resource Details</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <p><strong>Title:</strong> {{ resource.title }}</p>
+                    <p><strong>Category:</strong> {{ resource.category }}</p>
+                    <p><strong>Action Type:</strong> {{ resource.action_type }}</p>
+                </div>
+                <div>
+                    <p><strong>Condition:</strong> {{ resource.condition }}</p>
+                    {% if resource.price %}
+                        <p><strong>Price:</strong> ${{ resource.price }}</p>
+                    {% endif %}
+                    <p><strong>Owner:</strong> {{ resource.owner.username }}</p>
+                </div>
+            </div>
+            {% if resource.image %}
+                <div style="text-align: center; margin: 20px 0;">
+                    <img src="{{ resource.image.url }}" style="max-width: 300px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Request Form -->
+        <div class="card">
+            <h2>Send Request to {{ resource.owner.username }}</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="{{ form.message.id_for_label }}">Message to Owner:</label>
+                    {{ form.message }}
+                    {% if form.message.errors %}
+                        <div class="error">{{ form.message.errors.0 }}</div>
+                    {% endif %}
+                    <small class="help-text">Introduce yourself and explain why you're interested in this resource. This message will be sent to {{ resource.owner.username }}.</small>
+                </div>
+                <button type="submit" class="btn btn-primary">Send Request</button>
+            </form>
+        </div>
+
+        <!-- Information -->
+        <div class="card">
+            <h3>What happens next?</h3>
+            <ul>
+                <li>Your request will be sent to <strong>{{ resource.owner.username }}</strong></li>
+                <li>The owner will review your request and message</li>
+                <li>You'll be notified when the owner accepts or declines your request</li>
+                <li>If accepted, you can contact the owner to arrange pickup/exchange</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html> 

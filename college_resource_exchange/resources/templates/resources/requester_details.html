@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Requester Details - {{ requester.username }}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'resources/style.css' %}">
+    <style>
+        .details-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        .contact-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+        }
+        .request-info {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+        .button {
+            background: #3498db;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 10px 10px 10px 0;
+        }
+        .button:hover {
+            background: #2980b9;
+        }
+        .button.contact {
+            background: #e74c3c;
+        }
+        .button.contact:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>Requester Details</h1>
+            <div>
+                <a href="/my-requests/" class="button">Back to Requests</a>
+                <a href="/" class="button">Home</a>
+            </div>
+        </div>
+
+        <div class="details-card">
+            <h2>{{ requester.get_full_name|default:requester.username }}</h2>
+            
+            <div class="request-info">
+                <h3>Request Information</h3>
+                <p><strong>Resource:</strong> {{ resource.title }}</p>
+                <p><strong>Request Date:</strong> {{ resource_request.created_at|date:"M d, Y H:i" }}</p>
+                <p><strong>Status:</strong> {{ resource_request.status }}</p>
+                {% if resource_request.message %}
+                    <p><strong>Message:</strong> {{ resource_request.message }}</p>
+                {% endif %}
+            </div>
+
+            <div class="contact-info">
+                <h3>Contact Information</h3>
+                <p><strong>Username:</strong> {{ requester.username }}</p>
+                <p><strong>Email:</strong> {{ requester.email }}</p>
+                
+                {% if requester.userprofile %}
+                    {% if requester.userprofile.mobile_number %}
+                        <p><strong>Mobile Number:</strong> {{ requester.userprofile.mobile_number }}</p>
+                    {% endif %}
+                    {% if requester.userprofile.email %}
+                        <p><strong>Profile Email:</strong> {{ requester.userprofile.email }}</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            {% if requester.userprofile %}
+                <div class="contact-info">
+                    <h3>Academic Information</h3>
+                    {% if requester.userprofile.year %}
+                        <p><strong>Year:</strong> {{ requester.userprofile.year }}</p>
+                    {% endif %}
+                    {% if requester.userprofile.branch %}
+                        <p><strong>Branch:</strong> {{ requester.userprofile.branch }}</p>
+                    {% endif %}
+                    {% if requester.userprofile.college %}
+                        <p><strong>College:</strong> {{ requester.userprofile.college }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if resource_request.status == 'Pending' %}
+                <div style="margin-top: 20px;">
+                    <h3>Take Action</h3>
+                    <form method="post" action="{% url 'update_request_status' resource_request.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="Accepted">
+                        <button type="submit" class="button">Accept Request</button>
+                    </form>
+                    <form method="post" action="{% url 'update_request_status' resource_request.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="Declined">
+                        <button type="submit" class="button contact">Decline Request</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html> 
